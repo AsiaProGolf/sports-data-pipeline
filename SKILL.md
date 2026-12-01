@@ -52,7 +52,7 @@ For events NOT on the wegolf/iyoupin system, there is no free full-field API. Yo
 
 Sort by OWGR ascending; players with null/weak OWGR sort by tour OoM **with the basis labeled**. Never merge OWGR and tour-OoM into one number. Full schema and field definitions in `references/recipe.md` §5, but the spine is:
 
-```
+```text
 full_name, also_known_as, nationality, status (Pro|Am),
 owgr_rank, owgr_best, owgr_as_of,
 adt_oom_pos, asian_tour_oom_pos, wagr_rank, wagr_as_of,
