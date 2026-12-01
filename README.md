@@ -18,9 +18,9 @@ For events not on wegolf/iyoupin, the pipeline uses Exa web search to reconstruc
 
 ## Contents
 
-| File | Description |
-|---|---|
-| `SKILL.md` | Claude Code skill definition — triggers, summary, and the workflow in brief |
+| File                   | Description                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `SKILL.md`             | Claude Code skill definition — triggers, summary, and the workflow in brief               |
 | `references/recipe.md` | Full reference: source map, exact queries, output schema, gotchas, step-by-step procedure |
 
 ## Installation
@@ -40,6 +40,7 @@ Once installed, the skill triggers on tasks matching:
 > golf event field, start list, tee times, rankings, OWGR, leaderboard scrape, tournament data pull, player data pull, player profiles, Order of Merit, WAGR, live scoring, sports data pipeline
 
 The skill walks you through:
+
 1. Detecting which path applies (check for the wegolf/iyoupin API first)
 2. Pulling the full field and live scores (Path A) or reconstructing from press + browser (Path B)
 3. Ranking every player by OWGR, adding tour Order of Merit and WAGR for amateurs
@@ -48,7 +49,7 @@ The skill walks you through:
 
 ## Output Schema — Per Player
 
-```
+```text
 full_name, also_known_as, nationality, status (Pro|Am),
 owgr_rank, owgr_best, owgr_as_of,
 adt_oom_pos, asian_tour_oom_pos, wagr_rank, wagr_as_of,

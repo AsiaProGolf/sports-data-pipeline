@@ -3,6 +3,7 @@
 The detailed reference behind `SKILL.md`: a workflow for assembling golf-event fields, rankings, and player profiles. Read this for any actual pull; the SKILL.md is the summary.
 
 ## Table of contents
+
 1. The two paths — when to use which
 2. Path A — the wegolf / iyoupin live-scoring JSON API (preferred)
 3. Path B — source map (what worked, per data type)
@@ -33,7 +34,7 @@ The China Tour live-scoring stack (`scoringlive.iyoupin.top`, "wegolf") exposes 
 
 Everything is keyed on two integers from the public scoring URL:
 
-```
+```text
 ?serid={shopId}_{eventId}
 ```
 
@@ -41,11 +42,12 @@ Everything is keyed on two integers from the public scoring URL:
 
 ### 2.2 Endpoint 1 — event status / schedule / weather notice
 
-```
+```text
 https://scoringlive.iyoupin.top/api/wegolf/event/simple/profile?eventId={E}&shopId={S}
 ```
 
 Returns (under `data`):
+
 - `data.notice` — the weather / suspension / schedule banner (the thing to watch during play).
 - `data.eventStatus` — numeric event status.
 - `data.recentlyEventRoundId` — the id of the round currently live (feed this to endpoint 2 as `eventRoundId`).
@@ -53,7 +55,7 @@ Returns (under `data`):
 
 ### 2.3 Endpoint 2 — full field + live scores
 
-```
+```text
 https://scoringlive.iyoupin.top/api/wegolf/event/leaderboard2?eventId={E}&eventRoundId={R}&boardType=1&shopId={S}&sort=true
 ```
 
@@ -84,15 +86,15 @@ You now have the full field + live scores. Hand off to **§7 step 4 onward** —
 
 For events NOT on wegolf/iyoupin. Best source and access pattern per data type, with whether the Exa search tool can extract it cleanly:
 
-| Data type | Best source(s) | URL pattern / access | Extractable via Exa? |
-|---|---|---|---|
-| Event basics (dates, venue, purse, co-sanction, field size) | **Wikipedia season page** + **local sports press** | `en.wikipedia.org/wiki/{Year}_{Tour}`; Bangkok Post, Philstar, Sina golf | Yes — clean |
-| Field confirmation / who's playing | **Round-1 recap articles** (name the leaders + notable names) + **official pre-event preview** | Philstar / Bangkok Post / Sina match reports; tour press release | Partial — leaders + marquee names only, NOT the full N |
-| Official FULL start list / tee times | **Tour TIC / live-scoring** (OCS-Sport / OCS-Asia) | `wp-adt.ocs-sport.com/report?tourn={CODE}&season={YYYY}&report={rep}`; `adt.ocs-asia.com/tic/tmscores.cgi?tourn={CODE}`; `asiantour.com/adt/leaderboard` | **NO** — Angular/JS app, empty shell. Needs a headless browser to render + scrape. |
-| OWGR | **owgr.com player profile** | `owgr.com/playerprofile/{slug}-{id}`. Search `"{Name} Official World Golf Ranking OWGR profile"` → Exa returns the profile with current rank in the highlight | Yes — rank, best rank, avg/total points all in the snippet |
-| Tour Order of Merit (ADT etc.) | **OCS-Asia TIC OoM table** | `adt.ocs-asia.com/tic/tmoom.cgi?oom=AD~…~season={YYYY}~…` — this ONE OCS table DID return as plain text via Exa | Yes (the OoM table specifically; the live-scoring pages did NOT) |
-| Asian Tour ranking | `asiantour.com/atoom?id={YYYY}&oom=Y` + player profiles | JS-rendered profile pages (empty), but OoM position is usually quoted in press | Partial — get from press quotes |
-| WAGR (amateurs) | **wagr.com profile** (often empty via fetch) → **Wikipedia / Grokipedia / college roster / APGC articles** for the number | `wagr.com/playerprofile/{slug}-{id}` (JS, empty); fall back to text sources that cite the WAGR figure + date | Partial — wagr.com itself didn't render; secondary sources gave the number |
+| Data type                                                   | Best source(s)                                                                                                            | URL pattern / access                                                                                                                                          | Extractable via Exa?                                                               |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Event basics (dates, venue, purse, co-sanction, field size) | **Wikipedia season page** + **local sports press**                                                                        | `en.wikipedia.org/wiki/{Year}_{Tour}`; Bangkok Post, Philstar, Sina golf                                                                                      | Yes — clean                                                                        |
+| Field confirmation / who's playing                          | **Round-1 recap articles** (name the leaders + notable names) + **official pre-event preview**                            | Philstar / Bangkok Post / Sina match reports; tour press release                                                                                              | Partial — leaders + marquee names only, NOT the full N                             |
+| Official FULL start list / tee times                        | **Tour TIC / live-scoring** (OCS-Sport / OCS-Asia)                                                                        | `wp-adt.ocs-sport.com/report?tourn={CODE}&season={YYYY}&report={rep}`; `adt.ocs-asia.com/tic/tmscores.cgi?tourn={CODE}`; `asiantour.com/adt/leaderboard`      | **NO** — Angular/JS app, empty shell. Needs a headless browser to render + scrape. |
+| OWGR                                                        | **owgr.com player profile**                                                                                               | `owgr.com/playerprofile/{slug}-{id}`. Search `"{Name} Official World Golf Ranking OWGR profile"` → Exa returns the profile with current rank in the highlight | Yes — rank, best rank, avg/total points all in the snippet                         |
+| Tour Order of Merit (ADT etc.)                              | **OCS-Asia TIC OoM table**                                                                                                | `adt.ocs-asia.com/tic/tmoom.cgi?oom=AD~…~season={YYYY}~…` — this ONE OCS table DID return as plain text via Exa                                               | Yes (the OoM table specifically; the live-scoring pages did NOT)                   |
+| Asian Tour ranking                                          | `asiantour.com/atoom?id={YYYY}&oom=Y` + player profiles                                                                   | JS-rendered profile pages (empty), but OoM position is usually quoted in press                                                                                | Partial — get from press quotes                                                    |
+| WAGR (amateurs)                                             | **wagr.com profile** (often empty via fetch) → **Wikipedia / Grokipedia / college roster / APGC articles** for the number | `wagr.com/playerprofile/{slug}-{id}` (JS, empty); fall back to text sources that cite the WAGR figure + date                                                  | Partial — wagr.com itself didn't render; secondary sources gave the number         |
 
 **Key takeaway:** OWGR and the OoM TIC table extract cleanly via Exa; the live-scoring / entry-list SPAs do not. That's why a full Path-B start list needs a browser — and why Path A is worth checking for first.
 
@@ -112,7 +114,7 @@ Exa is semantic — write each query as a description of the ideal page, not key
 
 ## 5. Output schema (per player)
 
-```
+```text
 full_name, also_known_as (nickname / alt romanization),
 nationality, status (Pro|Am),
 owgr_rank (int|null), owgr_best (int|null), owgr_as_of (date),
@@ -127,6 +129,7 @@ field_source (which article / preview confirmed it)
 **Sort:** OWGR ascending (lower = better). Players with null/weak OWGR sort by tour OoM **with the basis labeled per row**. NEVER merge OWGR and tour-OoM into one number — they are different rankings on different populations.
 
 **Confidence ladder for `in_field_confidence`:**
+
 - `confirmed-official` — named in the official entry list or tour preview/press release.
 - `confirmed-press` — named in an independent round recap or match report.
 - `notes-only` — from internal/prior notes, not re-verified against a source for THIS field.
@@ -163,6 +166,7 @@ field_source (which article / preview confirmed it)
 To watch a live event for weather holds, suspensions, round changes, or score swings, poll the wegolf/iyoupin profile endpoint (§2.2) on a cron and alert only on change.
 
 **The reusable pattern:**
+
 - GETs `…/event/simple/profile?eventId=…&shopId=…`, reads `data.notice`, `data.eventStatus`, `data.recentlyEventRoundId`, and maps the round id via `data.rounds[]`.
 - Hashes `notice | status | round`; stores the hash in a state file; sends an alert to a chat app / webhook only when the hash changes. First run sends a baseline "monitor live" ping.
 - Sets `PATH` for cron's minimal environment, exits quietly on transient network errors, and advances state even if the send fails so it doesn't spam on retry.
